@@ -103,6 +103,50 @@
     <p>Good Food. Great Mood.</p>
     <p>© 2026 Twiggy Genie | Made with ❤️</p>
 </footer>
+<!-- Genie Floating Chatbot -->
+<div id="genie-widget">
+
+    <button id="genie-toggle" onclick="toggleGenie()">
+        🤖
+    </button>
+
+    <div id="genie-window">
+
+        <div id="genie-header">
+            <span>🍔 Twiggy Genie</span>
+            <button onclick="toggleGenie()">×</button>
+        </div>
+
+        <div id="genie-chat">
+            <div class="genie-message bot">
+                Hello! I am Genie. 👋
+
+                I can help you:
+                - Find restaurants
+                - Show menus
+                - Add food to cart
+                - Preview your cart
+
+                Try: Find restaurants in Mumbai
+            </div>
+        </div>
+
+        <div id="genie-controls">
+            <input
+                type="text"
+                id="genie-input"
+                placeholder="Ask Genie something..."
+                onkeydown="if(event.key==='Enter') sendGenieMessage()"
+            >
+
+            <button onclick="sendGenieMessage()">Send</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
 
 <script src="script.js"></script>
 

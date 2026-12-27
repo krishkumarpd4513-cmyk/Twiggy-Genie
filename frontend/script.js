@@ -312,3 +312,204 @@ cartSection.insertBefore(
     cartButton,
     document.getElementById("cart-items")
 );
+
+// =====================================
+// TWIGGY GENIE CHATBOT
+// =====================================
+
+function toggleGenie() {
+    const window = document.getElementById("genie-window");
+
+    if (window.style.display === "block") {
+        window.style.display = "none";
+    } else {
+        window.style.display = "block";
+        document.getElementById("genie-input").focus();
+    }
+}
+
+// Display chatbot messages
+function addGenieMessage(message, type) {
+    const chat = document.getElementById("genie-chat");
+
+    const div = document.createElement("div");
+
+    div.className = "genie-message " + type;
+    div.textContent = message;
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+// Send chatbot message
+async function sendGenieMessage() {
+
+    const input = document.getElementById("genie-input");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addGenieMessage(message, "user");
+
+    input.value = "";
+
+    const text = message.toLowerCase();
+
+    try {
+
+        let response;
+        let data;
+
+        // RESTAURANT SEARCH
+        if (text.includes("restaurant") || text.includes("find")) {
+
+            const city =
+                message.match(/in\s+([a-zA-Z ]+)/i)?.[1]?.trim()
+                || "Mumbai";
+
+            response = await fetch(
+                `${API}/restaurants?city=${encodeURIComponent(city)}`
+            );
+
+            data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Restaurant search failed");
+            }
+
+            const result =
+                "🍽️ Restaurants found: " + data.total_restaurants +
+                "\n\n" +
+                (data.restaurants || []).map(r =>
+                    `${r.restaurant_name} | ${r.cuisine} | Rating: ${r.average_rating}`
+                ).join("\n");
+
+            addGenieMessage(result, "bot");
+        }
+
+        // SHOW MENU
+        else if (text.includes("menu")) {
+
+            const id = message.match(/R\d+/i)?.[0];
+
+            if (!id) {
+                addGenieMessage(
+                    "Please provide Restaurant ID.\nExample: Show menu R002",
+                    "bot"
+                );
+                return;
+            }
+
+            response = await fetch(`${API}/restaurants/${id}/menu`);
+
+            data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Menu not found");
+            }
+
+            const result =
+                "🍴 Menu: " + data.restaurant + "\n\n" +
+                (data.menu || []).map(d =>
+                    `${d.id} - ${d.name} - ₹${d.price}`
+                ).join("\n");
+
+            addGenieMessage(result, "bot");
+        }
+
+        // ADD TO CART
+        else if (text.includes("add")) {
+
+            const dish = message.match(/D\d+/i)?.[0];
+
+            if (!dish) {
+                addGenieMessage(
+                    "Please provide Dish ID.\nExample: Add D0026 to cart",
+                    "bot"
+                );
+                return;
+            }
+
+            const userId =
+                document.getElementById("user-id").value || 1;
+
+            response = await fetch(`${API}/cart/add`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: Number(userId),
+                    dish_id: dish,
+                    quantity: 1
+                })
+            });
+
+            data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to add dish");
+            }
+
+            addGenieMessage(
+                "✅ " + (data.message || "Dish added to cart successfully!"),
+                "bot"
+            );
+
+            if (document.getElementById("user-id").value) {
+                loadCart();
+            }
+        }
+
+        // CART PREVIEW
+        else if (text.includes("cart") || text.includes("preview")) {
+
+            const userId =
+                document.getElementById("user-id").value || 1;
+
+            response = await fetch(`${API}/cart/${userId}`);
+
+            data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to load cart");
+            }
+
+            const items = data.items || [];
+
+            const result =
+                "🛒 Your Cart\n\n" +
+                (items.length
+                    ? items.map(i =>
+                        `${i.dish_name} x ${i.quantity} = ₹${i.subtotal}`
+                    ).join("\n")
+                    : "Your cart is empty.") +
+                "\n\nTotal: ₹" + (data.total_amount || 0);
+
+            addGenieMessage(result, "bot");
+        }
+
+        // DEFAULT MESSAGE
+        else {
+
+            addGenieMessage(
+                "Hello! 👋 I am Genie.\n\n" +
+                "I can help you with:\n" +
+                "1. Find restaurants in Mumbai\n" +
+                "2. Show menu R002\n" +
+                "3. Add D0026 to cart\n" +
+                "4. Preview my cart",
+                "bot"
+            );
+        }
+
+    } catch (error) {
+
+        addGenieMessage(
+            "❌ " + error.message,
+            "bot"
+        );
+
+        console.error("Genie Error:", error);
+    }
+}

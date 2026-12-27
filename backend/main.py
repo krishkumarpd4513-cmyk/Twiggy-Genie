@@ -33,7 +33,7 @@ def startup_event():
     import_data()
 
     print("Twiggy Genie database is ready!")
-    
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -438,7 +438,16 @@ def get_order_history(user_id: int, db: Session = Depends(get_db)):
             {
                 "order_id": order.id,
                 "total_amount": order.total_amount,
-                "status": order.status
+                "status": order.status,
+                "items":[
+                    {
+                        "dish_id": item.dish_id,
+                        "dish_name": item.dish.name if item.dish else "Unknown Dish",
+                        "quantity": item.quantity,
+                        "price": item.price
+                    }
+                    for item in order.items
+                ]
             }
             for order in orders
         ]
