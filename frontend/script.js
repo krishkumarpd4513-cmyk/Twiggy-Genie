@@ -1,6 +1,5 @@
 const API = "https://twiggy-genie-api-eop3.onrender.com";
 
-
 // Get user ID
 function getUserId() {
     const userId = document.getElementById("user-id").value;
