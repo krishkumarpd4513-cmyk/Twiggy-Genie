@@ -1,131 +1,207 @@
-# 🍔 Twiggy Genie – Smart Food Ordering System
+# 🍔 Twiggy Genie – AI Food Ordering Assistant
 
-## 📌 About the Project
-
-Twiggy Genie is a smart food ordering web application that allows users to explore restaurants, view menus, add food items to their cart, place orders, and receive personalized food recommendations.
-
-The application uses a Python-based backend and a simple, interactive frontend.
+Twiggy Genie is a food ordering platform that allows users to explore restaurants, view menus, manage carts, place orders, and interact with food-ordering functionality through an MCP server.
 
 ## 🚀 Features
 
-- Search restaurants by city.
-- Explore restaurant menus.
-- Add food items to cart.
-- View cart and calculate total price.
-- Place food orders.
-- View order history.
-- Cancel orders and update order status.
-- Submit restaurant reviews and ratings.
-- Get smart food recommendations.
-- Manage user allergen preferences.
-- Manage restaurant availability.
+### 1. Commerce Backend
+- Restaurant search by city.
+- Restaurant menu browsing.
+- Add dishes to cart.
+- View cart and order details.
+- Place and cancel orders.
+- Track order status.
+- Restaurant reviews and ratings.
+
+### 2. MCP Server
+
+Built using FastMCP.
+
+The project provides 8 MCP tools:
+
+1. `search_restaurants` – Search restaurants by city.
+2. `get_menu` – Get restaurant menus.
+3. `add_to_cart` – Add dishes to cart.
+4. `view_cart` – View cart items.
+5. `preview_order` – Preview cart before ordering.
+6. `place_order` – Place an order with confirmation.
+7. `track_order` – Track order details.
+8. `cancel_order` – Cancel an order.
+
+### 3. Genie Web Assistant
+
+A browser-based rule-driven assistant that connects with the backend API.
+
+Supported operations:
+- Search restaurants.
+- Show restaurant menus.
+- Add dishes to cart.
+- Preview cart.
+
+### 4. Additional Features
+- User preferences.
+- Allergen management.
+- Smart food recommendations.
+- Restaurant ratings and reviews.
+- Diet-related filtering.
 
 ## 🛠️ Technologies Used
 
-### Backend
 - Python
 - FastAPI
 - SQLAlchemy
 - SQLite
-
-### Frontend
 - HTML
 - CSS
 - JavaScript
+- FastMCP
+- Pytest
 
-### API Testing
-- Swagger UI
-
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```text
-twiggy_genie_v1/
+Twiggy-Genie/
 │
 ├── backend/
 │   ├── main.py
 │   ├── model.py
-│   └── database.py
-│
-├── dataset/
+│   ├── database.py
+│   ├── create_tables.py
+│   ├── import_data.py
+│   └── verify_data.py
 │
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
-│   └── script.js
+│   ├── script.js
+│   └── genie.html
 │
-├── twiggy_genie.db
-└── README.md
+├── tests/
+│   └── test_api.py
+│
+├── dataset/
+├── mcp_server.py
+├── test_mcp.py
+├── README.md
+└── .gitignore
 ```
 
-## ⚙️ Installation and Setup
+## ⚙️ Installation
 
-### 1. Clone or Download the Project
+### Step 1: Clone Repository
 
-Download the project and open its folder in VS Code.
+```bash
+git clone https://github.com/krishkumarpd4513-cmyk/Twiggy-Genie.git
+```
 
-### 2. Activate Virtual Environment
+```bash
+cd Twiggy-Genie
+```
+
+### Step 2: Create Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate:
 
 Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate
+.venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
+### Step 3: Install Dependencies
 
 ```bash
-pip install fastapi uvicorn sqlalchemy
+pip install fastapi uvicorn sqlalchemy pandas fastmcp requests pytest httpx
 ```
 
-### 4. Start Backend Server
-
-Run this command from the project root:
+### Step 4: Start Backend
 
 ```bash
 uvicorn backend.main:app --reload
 ```
 
-Backend URL:
+Backend:
 
 http://127.0.0.1:8000
 
-### 5. Open API Documentation
+API Documentation:
 
 http://127.0.0.1:8000/docs
 
-### 6. Start Frontend Server
+### Step 5: Start MCP Server
 
-Open a second terminal:
+Open another terminal:
+
+```bash
+.venv\Scripts\activate
+```
+
+```bash
+python mcp_server.py
+```
+
+MCP Server:
+
+http://127.0.0.1:8001/mcp
+
+### Step 6: Start Frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
+```
+
+```bash
 python -m http.server 5500
 ```
 
-Frontend URL:
+Main Website:
 
 http://localhost:5500
 
-## 🔗 Main API Modules
+Genie Assistant:
 
-- Restaurant Management
-- User Management
-- Menu Management
-- Cart Management
-- Order Management
-- Review and Rating
-- Smart Recommendations
-- Allergen Management
-- Restaurant Availability
+http://localhost:5500/genie.html
 
-## 🎯 Project Objective
+## 🧪 Testing
 
-The main objective of Twiggy Genie is to provide a convenient food ordering platform with restaurant discovery, order management, and personalized food recommendations.
+Run API evaluation tests:
 
-## 👨‍💻 Project Status
+```bash
+python -m pytest tests/test_api.py -v
+```
 
-Backend API development, API testing, and frontend integration have been completed. The application supports the main restaurant discovery and food ordering workflows.
+Result:
 
----
+**25 API test scenarios passed.**
 
-**Twiggy Genie – Good Food, Great Mood! ❤️**
+MCP tools can be tested using:
+
+```bash
+python test_mcp.py
+```
+
+## 🔮 Future Improvements
+
+- Integrate an LLM-powered conversational agent.
+- Connect the Genie Web Assistant directly with MCP tools.
+- Expand end-to-end evaluation coverage.
+- Improve authentication and payment integration.
+- Add real-time order notifications.
+
+## 👨‍💻 Developer
+
+**Krish Kumar**
+
+B.Tech Computer Science and Engineering
+
+GitHub: https://github.com/krishkumarpd4513-cmyk
+
+## 📄 License
+
+This project is developed for educational and demonstration purposes.
