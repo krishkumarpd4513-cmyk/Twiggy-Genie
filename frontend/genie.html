@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twiggy Genie AI</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+}
+header {
+    background: #ff6b35;
+    color: white;
+    padding: 18px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+#chat {
+    max-width: 750px;
+    margin: 25px auto;
+    background: white;
+    height: 65vh;
+    padding: 20px;
+    overflow-y: auto;
+    border-radius: 12px;
+}
+.message {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    max-width: 80%;
+    white-space: pre-wrap;
+}
+.user {
+    background: #ffe0d2;
+    margin-left: auto;
+}
+.bot {
+    background: #eeeeee;
+}
+.controls {
+    max-width: 750px;
+    margin: auto;
+    display: flex;
+    gap: 10px;
+}
+input {
+    flex: 1;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+button {
+    background: #ff6b35;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>🍔 Twiggy Genie AI Assistant</header>
+
+<div id="chat">
+    <div class="message bot">
+        Hello! I am Genie. 👋
+
+        I can help you:
+        - Find restaurants in Mumbai
+        - Show restaurant menu
+        - Add food to cart
+        - Preview your order
+
+        Example: Find restaurants in Mumbai
+    </div>
+</div>
+
+<div class="controls">
+    <input id="input" placeholder="Ask Genie something..."
+    onkeydown="if(event.key==='Enter') sendMessage()">
+
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+
+const API = "http://127.0.0.1:8000";
+
+function addMessage(text, type) {
+    const chat = document.getElementById("chat");
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+    div.textContent = text;
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+
+    const input = document.getElementById("input");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+
+    const text = message.toLowerCase();
+
+    try {
+
+        let response;
+        let data;
+
+        if (text.includes("restaurant") || text.includes("find")) {
+
+            const city = message.match(/in\s+([a-zA-Z ]+)/i)?.[1]?.trim() || "Mumbai";
+
+            response = await fetch(
+                `${API}/restaurants?city=${encodeURIComponent(city)}`
+            );
+
+            data = await response.json();
+
+            addMessage(
+                "🍽️ Restaurants found: " + data.total_restaurants +
+                "\n\n" +
+                data.restaurants.map(r =>
+                    `${r.restaurant_name} | ${r.cuisine} | Rating: ${r.average_rating}`
+                ).join("\n"),
+                "bot"
+            );
+
+        }
+
+        else if (text.includes("menu")) {
+
+            const id = message.match(/R\d+/i)?.[0];
+
+            if (!id) {
+                addMessage("Please provide restaurant ID. Example: Show menu R002", "bot");
+                return;
+            }
+
+            response = await fetch(`${API}/restaurants/${id}/menu`);
+            data = await response.json();
+
+            addMessage(
+                "🍴 Menu: " + data.restaurant + "\n\n" +
+                data.menu.map(d =>
+                    `${d.id} - ${d.name} - ₹${d.price}`
+                ).join("\n"),
+                "bot"
+            );
+
+        }
+
+        else if (text.includes("add")) {
+
+            const dish = message.match(/D\d+/i)?.[0];
+
+            if (!dish) {
+                addMessage("Please provide dish ID. Example: Add D0026 to cart", "bot");
+                return;
+            }
+
+            response = await fetch(`${API}/cart/add`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: 1,
+                    dish_id: dish,
+                    quantity: 1
+                })
+            });
+
+            data = await response.json();
+
+            addMessage(JSON.stringify(data, null, 2), "bot");
+
+        }
+
+        else if (text.includes("cart") || text.includes("preview")) {
+
+            response = await fetch(`${API}/cart/1`);
+            data = await response.json();
+
+            addMessage(
+                "🛒 Your Cart\n\n" +
+                (data.items || []).map(i =>
+                    `${i.dish_name} x ${i.quantity} = ₹${i.subtotal}`
+                ).join("\n") +
+                "\n\nTotal: ₹" + data.total_amount,
+                "bot"
+            );
+
+        }
+
+        else {
+
+            addMessage(
+                "I can help you find restaurants, show menus, add dishes and preview your cart.\n\nTry: Find restaurants in Mumbai",
+                "bot"
+            );
+
+        }
+
+    } catch (error) {
+
+        addMessage(
+            "Unable to connect to backend. Please check that backend is running.",
+            "bot"
+        );
+
+        console.error(error);
+
+    }
+}
+
+</script>
+
+</body>
+</html>
