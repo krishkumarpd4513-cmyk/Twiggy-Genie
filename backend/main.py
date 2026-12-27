@@ -1,3 +1,6 @@
+from backend.database import Base, engine
+from backend import model
+from backend.import_data import import_data
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
 from backend.model import User, Order, Cart, CartItem, Dish, Restaurant
@@ -21,6 +24,16 @@ app = FastAPI(
     description="Food Ordering API",
     version="1.0"
 )
+@app.on_event("startup")
+def startup_event():
+    print("Creating database tables...")
+    Base.metadata.create_all(bind=engine)
+
+    print("Importing dataset...")
+    import_data()
+
+    print("Twiggy Genie database is ready!")
+    
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from database import SessionLocal
-import model
+from backend.database import SessionLocal
+from backend import model
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATASET_DIR = BASE_DIR / "dataset"
