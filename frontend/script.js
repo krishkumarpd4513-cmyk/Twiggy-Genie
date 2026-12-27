@@ -1,4 +1,5 @@
-const API = "http://127.0.0.1:8000";
+const API = "https://twiggy-genie-api-eop3.onrender.com";
+
 
 // Get user ID
 function getUserId() {
