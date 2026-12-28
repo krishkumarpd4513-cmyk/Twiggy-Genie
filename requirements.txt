@@ -5,3 +5,4 @@ pandas
 fastmcp
 requests
 google-genai
+psycopg2-binary

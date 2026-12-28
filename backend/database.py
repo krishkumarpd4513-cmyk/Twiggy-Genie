@@ -1,18 +1,25 @@
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
-from pathlib import Path
 
-# Project directory
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Get PostgreSQL URL from Render environment variable
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Database location
-DATABASE_URL = f"sqlite:///{BASE_DIR / 'twiggy_genie.db'}"
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL environment variable is missing!")
+
+# Render PostgreSQL URL compatibility
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 # Create database engine
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    pool_pre_ping=True
 )
+print("DB DIALECT:", engine.dialect.name, flush=True)
+print("DB HOST:", engine.url.host, flush=True)
+print("DB NAME:", engine.url.database, flush=True)
 
 # Create database session
 SessionLocal = sessionmaker(
@@ -21,7 +28,7 @@ SessionLocal = sessionmaker(
     bind=engine
 )
 
-# Base class for database models
+# Base class
 class Base(DeclarativeBase):
     pass
 
@@ -37,6 +44,7 @@ def get_db():
 
 if __name__ == "__main__":
     with engine.connect() as connection:
-        print("Database connected successfully!")
+        print("PostgreSQL connected successfully!")
 
-    print("Database location:", BASE_DIR / "twiggy_genie.db")
+
+
