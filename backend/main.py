@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from google import genai
 from backend.database import Base, engine
 from backend import model
 from backend.import_data import import_data
@@ -11,6 +15,22 @@ from sqlalchemy.orm import Session
 
 from backend.database import get_db
 from backend import model
+# Load environment variables
+ENV_PATH = Path(__file__).resolve().parent / ".env"
+load_dotenv(ENV_PATH,override=True)
+key = os.getenv("OPENAI_API_KEY", "")
+
+print("ENV FILE:", ENV_PATH)
+print("KEY LENGTH:", len(key))
+print("KEY PREFIX:", key[:7])
+print("KEY SUFFIX:", key[-4:])
+
+# Initialize Gemini
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+client = genai.Client(
+    api_key=GEMINI_API_KEY
+) if GEMINI_API_KEY else None
 
 # Review Request Model
 class ReviewCreate(BaseModel):
@@ -914,3 +934,66 @@ def update_restaurant_status(
         "restaurant_id": restaurant.id,
         "is_open": restaurant.is_open
     }
+
+# =====================================
+# OPENAI GENIE CHATBOT API
+# =====================================
+
+class ChatRequest(BaseModel):
+    message: str
+
+# =====================================
+# GEMINI GENIE CHATBOT API
+# =====================================
+
+@app.post("/ai-chat")
+def ai_chat(data: ChatRequest):
+
+    if not client:
+        raise HTTPException(
+            status_code=500,
+            detail="Gemini API key is not configured"
+        )
+
+    if not data.message.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty"
+        )
+
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=data.message,
+            config={
+                "system_instruction": """
+                You are Twiggy Genie, a friendly food ordering assistant.
+
+                Help users:
+                1. Discover food.
+                2. Find budget-friendly meals.
+                3. Understand vegetarian and non-vegetarian options.
+                4. Choose restaurants.
+                5. Answer food-related questions.
+
+                Keep answers simple and friendly.
+
+                Never invent restaurant availability,
+                menu items or prices.
+                """
+            }
+        )
+
+        return {
+            "success": True,
+            "reply": response.text
+        }
+
+    except Exception as error:
+
+        print("GEMINI ERROR:", repr(error), flush=True)
+
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to get response from Gemini"
+        )

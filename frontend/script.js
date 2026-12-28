@@ -490,18 +490,29 @@ async function sendGenieMessage() {
         }
 
         // DEFAULT MESSAGE
+        // GEMINI AI CHAT
         else {
 
-            addGenieMessage(
-                "Hello! 👋 I am Genie.\n\n" +
-                "I can help you with:\n" +
-                "1. Find restaurants in Mumbai\n" +
-                "2. Show menu R002\n" +
-                "3. Add D0026 to cart\n" +
-                "4. Preview my cart",
-                "bot"
-            );
-        }
+            response = await fetch(`${API}/ai-chat`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+          });
+
+            data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "AI chat failed");
+    }
+
+            addGenieMessage(data.reply, "bot");
+}
+            
+        
 
     } catch (error) {
 

@@ -4,3 +4,4 @@ sqlalchemy
 pandas
 fastmcp
 requests
+google-genai
